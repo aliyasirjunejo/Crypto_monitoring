@@ -1,0 +1,26 @@
+name: Monitor Crypto Entry Conditions
+on:
+  schedule:
+    - cron: '*/5 * * * *'  # Every 5 minutes
+  workflow_dispatch:  # Allows manual triggering
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Monitor Entry Conditions
+        run: |
+          echo "🔍 Checking entry conditions..."
+          response=$(curl -s -X POST https://app.base44.com/functions/monitorEntryConditions \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "Response: $response"
+          
+          # Check if the response indicates success
+          if echo "$response" | grep -q '"success":true'; then
+            echo "✅ Monitoring completed successfully"
+          else
+            echo "❌ Monitoring failed"
+            echo "$response"
+            exit 1
+          fi
